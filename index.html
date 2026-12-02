@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
 <title>全臺青年聚會與受浸人數統計（2023–2026）</title>
 <style>
 *{box-sizing:border-box}
@@ -67,6 +68,41 @@ details.card ul{margin-top:10px}
 .small{font-size:13px;color:#5f7d95}
 strong{color:#1e3a52}
 @media(max-width:560px){h1{font-size:24px}.wrap{padding:16px 12px 32px}}
+
+/* UI polish: a shared scale for the statistics dashboard. */
+:root{--color-primary:#2f6da3;--color-secondary:#e7f1f8;--color-danger:#b23a2e;--color-ink:#1e3a52;--color-muted:#4d6c84;--color-line:#cbdfee;--color-surface:#fff;--color-page:#eef5fb;--radius-sm:10px;--radius-lg:16px;--shadow-card:0 6px 22px rgba(30,70,100,.06);--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--text-small:14px;--text-body:16px;--text-title:clamp(24px,3vw,32px)}
+body{background:var(--color-page);color:var(--color-ink);font-size:var(--text-body)}
+.wrap{max-width:900px;padding:32px 20px 48px}
+h1{font-size:var(--text-title);letter-spacing:.01em;margin:0 0 8px}
+.sub,.small{color:var(--color-muted);font-size:var(--text-small);line-height:1.65}
+.sub{margin-bottom:24px}
+.filters{background:var(--color-surface);border:1px solid var(--color-line);border-radius:var(--radius-lg);padding:20px 22px;box-shadow:var(--shadow-card)}
+.filters>label,.filters>div>label{font-size:15px}
+select{min-height:44px;border-color:#a9c6dc;border-radius:var(--radius-sm);margin-bottom:16px}
+.btnrow{gap:8px;margin:6px 0 16px;align-items:center}
+.btnrow button,#tourBtn,#tourSkip,#tourPrev,#tourNext,#tcBapBtn{min-height:44px}
+.btnrow button{padding:9px 16px;font-weight:600}
+button,select,summary{transition:filter .15s ease,box-shadow .15s ease}
+button:hover,summary:hover{filter:brightness(.94)}
+button:active{filter:brightness(.85)}
+button:disabled{cursor:not-allowed;opacity:.5}
+:focus-visible{outline:3px solid #145b95;outline-offset:3px}
+#tourTip :focus-visible{outline-color:#fff}
+.now{margin:20px 2px 10px}
+.card{border-color:var(--color-line);border-radius:var(--radius-lg);padding:18px;box-shadow:var(--shadow-card)}
+.chart-scroll,.table-scroll{overflow-x:auto;overscroll-behavior-x:contain}
+.scroll-hint{display:none}
+#chart{min-width:600px}
+#yearTable{min-width:600px}
+th,td{padding:10px 8px}
+th{color:var(--color-ink);background:#f3f8fc}
+#shot{border-radius:var(--radius-sm);box-shadow:0 3px 8px rgba(30,70,100,.18);min-height:44px}
+.summary{border-left-width:6px}
+details.card summary{min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+details.card summary::before{content:'▸';color:var(--color-primary)}
+details.card[open] summary::before{content:'▾'}
+@media(max-width:560px){.scroll-hint{display:block;margin:0 0 8px;color:var(--color-muted);font-size:13px}.wrap{padding:20px 12px 36px}.headrow{align-items:flex-start}.headrow h1{min-width:0}.filters{padding:16px}.card{padding:14px}.shotrow #shot{width:100%}.tcrow label{flex:1;min-width:135px}.tcrow select{width:100%;min-width:0}.chart-scroll,.table-scroll{padding-bottom:6px}}
+@media(prefers-reduced-motion:reduce){button,select,summary{transition:none}}
 </style>
 </head>
 <body>
@@ -74,6 +110,7 @@ strong{color:#1e3a52}
 <div class="headrow"><h1>全臺青年聚會與受浸人數統計</h1><button id="tourBtn" type="button">使用教學</button></div>
 <p class="sub">2023–2026 年｜資料來源：召會生活統計系統匯出 2026-10-27（照顧區層級）｜週資料取至 2026 年第 43 週｜受浸取至 2026 年 10 月</p>
 
+<section class="filters" aria-label="篩選統計資料">
 <label for="region">地區</label>
 <select id="region" aria-label="地區"></select>
 
@@ -86,11 +123,13 @@ strong{color:#1e3a52}
 <div><label>時間範圍</label></div>
 <div class="btnrow" id="rangeRow" role="group" aria-label="時間範圍"></div>
 <p class="small" id="rangeNote"></p>
+</section>
 
 <p class="now" id="nowLine">載入中…</p>
 
 <div class="card">
-<svg id="chart" viewBox="0 0 720 380" role="img" aria-label="折線圖"></svg>
+<p class="scroll-hint">左右滑動可查看完整圖表</p>
+<div class="chart-scroll" tabindex="0" aria-label="折線圖，可水平捲動"><svg id="chart" viewBox="0 0 720 380" role="img" aria-label="折線圖"></svg></div>
 <p class="small" id="chartNote"></p>
 </div>
 
@@ -114,7 +153,8 @@ strong{color:#1e3a52}
 </div>
 
 <div class="card">
-<table id="yearTable" aria-label="年度數字表"></table>
+<p class="scroll-hint">左右滑動可查看完整表格</p>
+<div class="table-scroll" tabindex="0" aria-label="年度數字表，可水平捲動"><table id="yearTable" aria-label="年度數字表"></table></div>
 </div>
 
 <details class="card">
@@ -739,14 +779,14 @@ document.getElementById('tcBapBtn').onclick=()=>{
 // per step, prev/next/skip, "n / total" progress)
 const TOUR_KEY='twypTourV1';
 const TOUR_STEPS=[
- {sel:'h1', title:'歡迎', text:'這裡是全臺青年聚會與受浸人數統計，2023–2026 年各年齡層的聚會與受浸數字都在這一頁，公開頁面，不用登入就能看。'},
+ {sel:'h1', title:'歡迎', text:'這裏是全臺青年聚會與受浸人數統計，2023–2026 年各年齡層的聚會與受浸數字都在這一頁，公開頁面，不用登入就能看。'},
  {sel:'#region', title:'地區', text:'先選地區：全台加總、10 個大區，或台北、新北的照顧區。選了之後，整頁就換成那個地方的數字。'},
  {sel:'#ageRow', title:'年齡層', text:'再選年齡層：由年輕到年長，兒童、青少年、大專、青職。兒童只有主日、家聚會、召會生活三個項目。'},
  {sel:'#metricRow', title:'項目', text:'選一個項目來看：主日、受浸、家聚會、排聚會。選了之後，圖表和表格都會跟著換。'},
  {sel:'#rangeRow', title:'時間範圍', text:'選時間範圍：全年、1–X 月，或自訂起訖月。各年都取同一個範圍來比，才比得準。'},
  {sel:'#chart', title:'折線圖', text:'這條折線是 2023–2026 年的實際數字。灰色虛線是當年的基數或目標，空心點是 2026 年目標，淺色點是 2027 年預估。'},
  {sel:'#summaryCard', title:'燈號與結報', text:'這張卡片是結論：燈號看趨勢，綠燈向上、紅燈下滑；下面寫著這組數字目前的狀況和建議。'},
- {sel:'#shot', title:'一鍵截圖', text:'看完想存下來或分享，按這裡就把目前的圖和結論存成一張圖。'}
+ {sel:'#shot', title:'一鍵截圖', text:'看完想存下來或分享，按這裏就把目前的圖和結論存成一張圖。'}
 ];
 let tourSteps=[], tourIdx=0, tourActive=false, tourRaf=false;
 function tourSeen(){ try{ return localStorage.getItem(TOUR_KEY)==='1'; }catch(e){ return false; } }
