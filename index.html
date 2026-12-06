@@ -107,7 +107,7 @@ details.card[open] summary::before{content:'▾'}
 </head>
 <body>
 <div class="wrap">
-<div class="headrow"><h1>全臺青年聚會與受浸人數統計</h1><button id="tourBtn" type="button">使用教學</button></div>
+<div class="headrow"><h1>全臺青年聚會與受浸人數統計</h1><button id="tourBtn" type="button">使用教學</button><button id="langToggle" type="button" aria-label="切換語言 / Switch language">中／EN</button></div>
 <p class="sub">2023–2026 年｜資料來源：召會生活統計系統匯出 2026-10-27（照顧區層級）｜週資料取至 2026 年第 43 週｜受浸取至 2026 年 10 月</p>
 
 <section class="filters" aria-label="篩選統計資料">
@@ -176,6 +176,19 @@ details.card[open] summary::before{content:'▾'}
 <div id="tourSpot"></div>
 <div id="tourTip" role="dialog" aria-label="使用教學"><span id="tourProg"></span><h3 id="tourTitle"></h3><p id="tourText"></p><div id="tourBtns"><button id="tourSkip" type="button">跳過</button><span id="tourNav"><button id="tourPrev" type="button">上一步</button><button id="tourNext" type="button">下一步</button></span></div></div>
 <script>
+// A saved choice takes precedence over the browser's language preferences.
+let lang;
+try { lang = localStorage.getItem('lang'); } catch (_) {}
+if (lang !== 'en' && lang !== 'zh-Hant') {
+  const languages = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+  lang = languages.some(language => /^zh(?:-|$)/i.test(language)) ? 'zh-Hant' : 'en';
+}
+document.documentElement.lang = lang;
+document.getElementById('langToggle').addEventListener('click', () => {
+  lang = lang === 'en' ? 'zh-Hant' : 'en';
+  try { localStorage.setItem('lang', lang); } catch (_) {}
+  location.reload();
+});
 let DATA=null, region='全台', age='teen', metric='sunday', range='full', customStart=1, customEnd=ytdMonth(), UNIT_LABEL={};
 function ytdMonth(){const d=new Date(); const m=d.getMonth()+1; return m===1?12:m-1;}
 function rangeLabel(){return range==='custom' ? customStart+'–'+customEnd+'月' : range==='full'?'全年':'1-'+ytdMonth()+'月';}
@@ -183,6 +196,15 @@ function isYtd(){return range==='ytd';}
 function regionLabel(){return UNIT_LABEL[region]||region;}
 const AGE_LABEL={child:'兒童（0–12歲）',teen:'青少年（13–18歲）',college:'大專（19–22歲）',young:'青職（23–35歲）'};
 const METRIC_LABEL={sunday:'主日',baptism:'受浸',home:'家聚會',smallgroup:'排聚會',churchlife:'召會生活'};
+if (lang === 'en') {
+  Object.assign(AGE_LABEL, {child:'Children (0–12)', teen:'Young people (13–18)', college:'College students (19–22)', young:'Young working saints (23–35)'});
+  Object.assign(METRIC_LABEL, {sunday:"Lord's Day", baptism:'Baptisms', home:'Home meetings', smallgroup:'Small group meetings', churchlife:'Church life'});
+  document.title = 'Taiwan Youth Meeting and Baptism Statistics (2023–2026)';
+  document.querySelector('h1').textContent = 'Taiwan Youth Meeting and Baptism Statistics';
+  document.getElementById('tourBtn').textContent = 'Guide';
+  document.getElementById('shot').textContent = 'Save screenshot';
+}
+
 const AGE_STYLE={teen:{line:'#2f6da3',point:'#4a90c2',fc:'#8ab4d0',tgt:'#a8c0d8',btn:'#2f6da3',pale:'#dbe9f3',name:'藍'},
  college:{line:'#357a78',point:'#5c9a97',fc:'#8ab8b5',tgt:'#a8c0bd',btn:'#357a78',pale:'#d8e8e7',name:'青綠'},
  young:{line:'#6f6a9e',point:'#8f87b0',fc:'#a8a2c2',tgt:'#b8b2cc',btn:'#6f6a9e',pale:'#e2e0ee',name:'紫灰'},
