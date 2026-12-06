@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
 <title>全臺青年聚會與受浸人數統計（2023–2026）</title>
+<link rel="preload" href="twyp-data.json" as="fetch" crossorigin>
 <style>
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -80,7 +81,7 @@ h1{font-size:var(--text-title);letter-spacing:.01em;margin:0 0 8px}
 .filters>label,.filters>div>label{font-size:15px}
 select{min-height:44px;border-color:#a9c6dc;border-radius:var(--radius-sm);margin-bottom:16px}
 .btnrow{gap:8px;margin:6px 0 16px;align-items:center}
-.btnrow button,#tourBtn,#tourSkip,#tourPrev,#tourNext,#tcBapBtn{min-height:44px}
+.btnrow button,#tourBtn,#tourSkip,#tourPrev,#tourNext,#tcBapBtn,#langToggle{min-height:44px}
 .btnrow button{padding:9px 16px;font-weight:600}
 button,select,summary{transition:filter .15s ease,box-shadow .15s ease}
 button:hover,summary:hover{filter:brightness(.94)}
@@ -191,7 +192,7 @@ document.getElementById('langToggle').addEventListener('click', () => {
 });
 let DATA=null, region='全台', age='teen', metric='sunday', range='full', customStart=1, customEnd=ytdMonth(), UNIT_LABEL={};
 function ytdMonth(){const d=new Date(); const m=d.getMonth()+1; return m===1?12:m-1;}
-function rangeLabel(){return range==='custom' ? customStart+'–'+customEnd+'月' : range==='full'?'全年':'1-'+ytdMonth()+'月';}
+function rangeLabel(){if(lang==='en') return range==='custom' ? `Months ${customStart}–${customEnd}` : range==='full' ? 'Full year' : `Jan–${ytdMonth()}`; return range==='custom' ? customStart+'–'+customEnd+'月' : range==='full'?'全年':'1-'+ytdMonth()+'月';}
 function isYtd(){return range==='ytd';}
 function regionLabel(){return UNIT_LABEL[region]||region;}
 const AGE_LABEL={child:'兒童（0–12歲）',teen:'青少年（13–18歲）',college:'大專（19–22歲）',young:'青職（23–35歲）'};
@@ -552,7 +553,7 @@ document.getElementById('shot').onclick=function(){
   const c=document.createElement('canvas'); c.width=900; c.height=800;
   const x=c.getContext('2d');
   x.fillStyle=METRIC_STYLE[metric].bg; x.fillRect(0,0,900,800);
-  x.fillStyle='#1e3a52'; x.font='700 34px sans-serif'; x.fillText('全臺青年聚會與受浸人數統計',40,58);
+  x.fillStyle='#1e3a52'; x.font='700 34px sans-serif'; x.fillText(lang==='en'?'Taiwan Youth Meeting and Baptism Statistics':'全臺青年聚會與受浸人數統計',40,58);
   x.font='20px sans-serif'; x.fillText(regionLabel()+'｜'+AGE_LABEL[age]+'｜'+METRIC_LABEL[metric]+'｜'+rangeLabel(),40,96);
   // chart area
   const L=80,R=40,T=150,B=520, iw=900-L-R, ih=380;
@@ -578,7 +579,7 @@ document.getElementById('shot').onclick=function(){
     x.stroke(); x.setLineDash([]);
   }
   x.lineWidth=1;
-  pts.forEach(p=>{const xi=X(XI(p)), yi=Y(p.v); if(p.y===2027){ x.fillStyle='#d3e3f0'; x.beginPath(); x.arc(xi,yi,7,0,Math.PI*2); x.fill(); x.strokeStyle='#7fb3d5'; x.stroke(); x.fillStyle='#7a9ab5'; } else { const sfl=shotFlag[p.y]; x.fillStyle= sfl==='green'?'#3a9a6b':sfl==='red'?'#c05a4e':AGE_STYLE[age].point; x.beginPath(); x.arc(xi,yi,7,0,Math.PI*2); x.fill(); x.fillStyle= sfl==='green'?'#2a7a52':sfl==='red'?'#a83a2e':'#1e3a52'; } x.font='700 20px sans-serif'; x.textAlign='center'; if(!(p.y===2026 && target2026Val(s)!=null)) x.fillText(fmt(p.v),xi,yi-14); x.font='18px sans-serif'; x.fillText(p.y===2027?'2027（預估）':String(p.y),xi,T+ih+30);});
+  pts.forEach(p=>{const xi=X(XI(p)), yi=Y(p.v); if(p.y===2027){ x.fillStyle='#d3e3f0'; x.beginPath(); x.arc(xi,yi,7,0,Math.PI*2); x.fill(); x.strokeStyle='#7fb3d5'; x.stroke(); x.fillStyle='#7a9ab5'; } else { const sfl=shotFlag[p.y]; x.fillStyle= sfl==='green'?'#3a9a6b':sfl==='red'?'#c05a4e':AGE_STYLE[age].point; x.beginPath(); x.arc(xi,yi,7,0,Math.PI*2); x.fill(); x.fillStyle= sfl==='green'?'#2a7a52':sfl==='red'?'#a83a2e':'#1e3a52'; } x.font='700 20px sans-serif'; x.textAlign='center'; if(!(p.y===2026 && target2026Val(s)!=null)) x.fillText(fmt(p.v),xi,yi-14); x.font='18px sans-serif'; x.fillText(p.y===2027?(lang==='en'?'2027 (estimate)':'2027（預估）'):String(p.y),xi,T+ih+30);});
   const tgtShot=target2026Val(s), a26Shot=curVal(s,2026);
   if(tgtShot!=null && a26Shot!=null){
     x.strokeStyle=AGE_STYLE[age].tgt; x.setLineDash([3,3]); x.beginPath(); x.moveTo(X(3),Y(a26Shot)); x.lineTo(X(3),Y(tgtShot)); x.stroke(); x.setLineDash([]);
@@ -898,12 +899,21 @@ function renderEnglish(s, x) {
  for(const row of Array.from(rows).slice(5)){row.cells[0].textContent=row.cells[0].textContent.replace('（目標）',' (target)').replace('（預估）',' (estimate)'); row.cells[5].textContent=row.cells[0].textContent.includes('target')?'Linear regression target based on the prior three years':'Linear regression estimate, for reference';}
  const card=el('summaryCard'); const status=x.light==='green'?'Green: upward trend':x.light==='red'?'Red: notable decline':x.light==='yellow'?'Yellow: monitor the trend':'Insufficient data for comparison';
  const first=metric==='baptism'&&x.isCareBap?2024:2025;
- const values=YEARS.map(y=>`${y}: ${fmt(curVal(s,y))}`).join(' · ');
- let html=`<p>${x.light?'<span class="dot"></span>':''}<strong>${status}</strong></p><p>${regionLabel()} · ${AGE_LABEL[age]} · ${METRIC_LABEL[metric]} · ${period}: ${values}.</p><p>Change from 2023 to ${first}: ${pctText(x.trendPct)}.</p>`;
- if(x.isCareBap) html+='<p>From 2025 the figures are regional totals, not care-district totals, and are excluded from the trend indicator.</p>';
+ let html=`<p>${x.light?'<span class="dot"></span>':''}<strong>${status}</strong></p>`;
+ const subject=`${regionLabel()} · ${AGE_LABEL[age]} · ${METRIC_LABEL[metric]}`;
+ if(age==='child' && curVal(s,2023)==null) html+='<p>No children’s data is available for this region. Select another region.</p>';
+ else if(range!=='full') {
+   const years=x.isCareBap?[2023,2024]:[2023,2025,2026];
+   html+=`<p>${subject} (${period}, ${metric==='baptism'?'cumulative baptisms':'weekly average'}): ${years.map(y=>`${y}: ${fmt(curVal(s,y))}`).join(' · ')}. Change from 2023 to ${first}: ${pctText(x.trendPct)}${x.isCareBap?'':`; change from 2025 to 2026: ${pctText(pct(curVal(s,2026),curVal(s,2025)))}`}.</p>`;
+   if(x.isCareBap) html+=`<p>Regional totals, not separate care-district figures: 2025 ${fmt(curVal(s,2025))}; 2026 ${fmt(curVal(s,2026))}. These use a different scope and are excluded from the indicator.</p>`;
+ } else if(metric==='baptism') {
+   if(x.isCareBap) html+=`<p>${subject} (care district): 2023 ${fmt(s.values['2023'])}; 2024 ${fmt(s.values['2024'])}; change ${pctText(x.trendPct)}. Regional totals, not separate care-district figures: 2025 full year ${fmt(s.values['2025'])}; January–October 2026 ${fmt(s.jan_oct['2026'])}. These use a different scope and are excluded from the indicator.</p>`;
+   else if(s.scope==='care') html+=`<p>${subject} (Drive care-district totals): 2023 ${fmt(s.values['2023'])}; 2025 ${fmt(s.values['2025'])}; change ${pctText(x.trendPct)}. January–August 2026: ${fmt(s.values['2026'])}; January–August 2025: ${fmt(s.monthly_cum['2025']['8'])}; change ${pctText(pct(s.values['2026'],s.monthly_cum['2025']['8']))}. September–October 2026 care-district figures are unavailable, so do not compare directly with regional January–October totals.</p>`;
+   else html+=`<p>${subject}: full-year 2023 ${fmt(s.values['2023'])}; 2025 ${fmt(s.values['2025'])}; change ${pctText(x.trendPct)}. January–October 2026 ${fmt(s.jan_oct['2026'])}; same period in 2025 ${fmt(s.jan_oct['2025'])}; change ${pctText(pct(s.jan_oct['2026'],s.jan_oct['2025']))}. The 2026 year is incomplete; compare January–October periods.</p>`;
+ } else html+=`<p>${subject}: weekly average in 2023 ${fmt(s.values['2023'])}, 2025 ${fmt(s.values['2025'])}; change ${pctText(x.trendPct)}. The weekly average in weeks 1–43 of 2026 was ${fmt(s.values['2026'])}; change from the same period in 2025: ${pctText(pct(s.sp_w01_44['2026'],s.sp_w01_44['2025']))}.</p>`;
  if(x.tgt26s!=null&&x.act26!=null) html+=`<p>2026 actual: ${fmt(x.act26)}; target based on the previous three years: ${fmt(x.tgt26s)}; difference: ${fmt(x.act26-x.tgt26s)}.</p>`;
  if(x.fc2!=null) html+=`<p>2027 linear regression estimate: ${fmt(x.fc2)}. This is a reference target, not a prediction.</p>`;
- if(x.light) html+='<p class="small">See Notes for the indicator thresholds. A base under 30 makes the indicator less reliable.</p>';
+ if(x.light) { const advice=x.light==='green'?'Continue to nurture and retain this age group.':x.light==='red'?(metric==='baptism'?'Strengthen gospel visits and shepherding of new ones.':'Give priority to retention and home-meeting follow-up.'):'Monitor the trend and follow up to prevent a decline.'; html+=`<p><strong>${advice}</strong></p><p class="small">See Notes for indicator thresholds.${curVal(s,2023)!=null&&curVal(s,2023)<30?' With a base under 30, the indicator is for reference only.':''}</p>`; }
  card.innerHTML=html;
 }
 function tcNumber(s){const digits={'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9}; if(s==='十') return 10; if(s.includes('十')) {let [a,b]=s.split('十');return (digits[a]||1)*10+(digits[b]||0);} return [...s].map(c=>digits[c]||c).join('');}
