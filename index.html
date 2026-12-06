@@ -543,6 +543,7 @@ function draw(){
   if(light && curVal(s,2023)!=null && curVal(s,2023)<30) advice+='（基數小於 30 人，燈號僅供參考。）';
   card.className='card summary '+light;
   card.innerHTML='<p>'+(light?'<span class="dot"></span>':'')+'<strong>'+lightText+'</strong></p>'+body+(advice?'<p><strong>'+advice+'</strong></p>':'')+(light?'<p class="small">燈號判定見下方備註。</p>':'');
+  if (lang === 'en') renderEnglish(s, {light, trendPct, tgt26s, act26, fc2, isCareBap, baseAvail, flagMap});
   // Taichung district baptism panel is only relevant on the Taichung view with the baptism metric
   document.getElementById('tcBapCard').style.display=(region==='台中市召會' && metric==='baptism')?'':'none';
 }
@@ -614,10 +615,11 @@ fetch('twyp-data.json').then(r=>r.json()).then(j=>{
   DATA=j;
   const sel=document.getElementById('region');
   j.meta.units.forEach(u=>{UNIT_LABEL[u.id]=u.label; const o=document.createElement('option'); o.value=u.id; o.textContent=u.label; sel.appendChild(o);});
+  if (lang === 'en') localizeRegionOptions(sel);
   sel.value='全台'; sel.onchange=()=>{region=sel.value; draw();};
   draw();
   setTimeout(()=>{ if(!tourSeen()) tourStart(false); }, 600);
-}).catch(e=>{document.getElementById('nowLine').textContent='資料載入失敗，請確認 twyp-data.json 與 index.html 在同一目錄。';});
+}).catch(e=>{document.getElementById('nowLine').textContent=lang === 'en' ? 'Unable to load data. Check that twyp-data.json is in the same directory as index.html.' : '資料載入失敗，請確認 twyp-data.json 與 index.html 在同一目錄。';});
 
 // Taichung district baptism, 2026 as of Oct 31 — from the four care-district tables
 // (2026年南／北／西／中各照顧區小區受浸統計). Per district:
@@ -785,9 +787,11 @@ function tcDraw(){
   const advice= light==='green' ? '達成率領先，宜持續保持。' : (light==='yellow' ? '達成率接近平均，宜留意後續追趕。' : '達成率偏低，宜優先加強福音出訪與新人牧養跟進。');
   sc.className='card summary '+light;
   sc.innerHTML='<p><span class="dot"></span><strong>'+lightText+'</strong></p><p>'+body+'</p><p><strong>'+advice+'</strong></p><p class="small">燈號：達成率 ≥35% 綠、25–35% 黃、&lt;25% 紅；達成率＝青年受浸÷回報目標（截至10/31）。</p>';
+  if (lang === 'en') renderEnglishTc({mode,units,totalRow,rate,avg,light});
 }
 tcFillCare(); tcFillDist();
-document.getElementById('tcCare').onchange=()=>{ tcCare=document.getElementById('tcCare').value; tcDist='全部'; tcFillDist(); tcDraw(); };
+if (lang === 'en') localizeTcOptions();
+document.getElementById('tcCare').onchange=()=>{ tcCare=document.getElementById('tcCare').value; tcDist='全部'; tcFillDist(); if (lang === 'en') localizeTcOptions(); tcDraw(); };
 document.getElementById('tcDist').onchange=()=>{ tcDist=document.getElementById('tcDist').value; tcDraw(); };
 document.getElementById('tcBapBtn').onclick=()=>{
   tcOpen=!tcOpen;
@@ -823,11 +827,11 @@ function tourShow(i){
   const r=el.getBoundingClientRect(), pad=8;
   spot.style.left=(r.left-pad)+'px'; spot.style.top=(r.top-pad)+'px';
   spot.style.width=(r.width+pad*2)+'px'; spot.style.height=(r.height+pad*2)+'px';
-  document.getElementById('tourTitle').textContent=st.title;
-  document.getElementById('tourText').textContent=st.text;
+  document.getElementById('tourTitle').textContent=lang === 'en' ? EN_TOUR[tourIdx][0] : st.title;
+  document.getElementById('tourText').textContent=lang === 'en' ? EN_TOUR[tourIdx][1] : st.text;
   document.getElementById('tourProg').textContent=(i+1)+' / '+tourSteps.length;
   document.getElementById('tourPrev').disabled=(i===0);
-  document.getElementById('tourNext').textContent=(i===tourSteps.length-1)?'完成':'下一步';
+  document.getElementById('tourNext').textContent=lang === 'en' ? ((i===tourSteps.length-1)?'Finish':'Next') : ((i===tourSteps.length-1)?'完成':'下一步');
   tip.style.display='block';
   const tw=tip.offsetWidth, th=tip.offsetHeight;
   let left=Math.min(Math.max(16, r.left), Math.max(16, window.innerWidth-tw-16));
@@ -857,6 +861,98 @@ document.getElementById('tourSkip').onclick=()=>tourEnd(true);
 document.getElementById('tourBtn').onclick=()=>tourStart(true);
 window.addEventListener('scroll', tourReposition, true);
 window.addEventListener('resize', tourReposition);
+
+// English labels are kept separate from the data keys used by the statistics.
+const EN_REGIONS = ['Taiwan total','Church in Taipei','Taipei Chengzhong','Taipei Datong','Taipei X old','Taipei Ganghu','Taipei Shilin','Taipei Beitou','Taipei Daan','Taipei Wenshan 1','Taipei Wenshan 2','Taipei Wenshan 3','Church in New Taipei','New Taipei Haishan','New Taipei Shuanghe','New Taipei Xinxi','New Taipei Chongxin 1','New Taipei Chongxin 2','Church in Taoyuan','Hsinchu and Miaoli','Church in Taichung','Changhua and Nantou','Yunlin and Chiayi','Church in Tainan','Kaohsiung, Pingtung and Penghu','Keelung, Yilan, Hualien and Taitung'];
+EN_REGIONS[4] = 'Taipei Xinji';
+function localizeRegionOptions(sel) { Array.from(sel.options).forEach((o,i)=>{o.textContent=EN_REGIONS[i]; UNIT_LABEL[o.value]=EN_REGIONS[i];}); }
+const EN_TOUR = [
+ ['Welcome','This public page shows meeting and baptism statistics for young people in Taiwan from 2023 to 2026. No sign-in is needed.'],
+ ['Region','Select the Taiwan total, one of ten regions, or a care district in Taipei or New Taipei. The page updates to show its figures.'],
+ ['Age group',"Choose children, young people, college students, or young working saints. Children's data covers the Lord's Day, home meetings, and church life."],
+ ['Metric',"Choose the Lord's Day, baptisms, home meetings, or small group meetings. The chart and table update together."],
+ ['Period','Select a full year, January through the previous month, or a custom range. The same period is compared across years.'],
+ ['Line chart','The line shows actual figures from 2023 to 2026. Gray dashed points show the annual base or target; the hollow point is the 2026 target and the pale point is the 2027 estimate.'],
+ ['Trend and summary','The indicator shows the trend: green means growth and red means decline. The card also describes the figures and suggested follow-up.'],
+ ['Save screenshot','Save the current chart and summary as an image to keep or share.']
+];
+function renderEnglish(s, x) {
+ const el=id=>document.getElementById(id);
+ const period=range==='full'?'Full year':range==='custom'?`${customStart}–${customEnd} months`:`Jan–${ytdMonth()}`;
+ el('nowLine').textContent=`Showing: ${regionLabel()} | ${AGE_LABEL[age]} | ${METRIC_LABEL[metric]} | ${period}`;
+ const rb=el('rangeRow'); rb.querySelector('[data-key="full"]').textContent='Full year'; rb.querySelector('[data-key="ytd"]').textContent=`Jan–${ytdMonth()}`; rb.querySelector('[data-key="custom"]').textContent='Custom';
+ if(range==='custom') { const spans=rb.querySelectorAll('span'); spans[0].textContent=' From '; spans[1].textContent=' to '; rb.querySelectorAll('select').forEach((select,i)=>{select.setAttribute('aria-label',i?'End month':'Start month'); for(const opt of select.options) opt.textContent=opt.value;}); }
+ el('rangeNote').textContent=range==='full'?'Full-year comparisons show complete years only. 2026 is incomplete; select a period within the available months for a like-for-like comparison.':`Each year uses the same months. Complete 2026 data is available through month ${cutoff(s)}; periods beyond this have no 2026 comparison or estimate. Missing baptism months are interpolated; custom weekly attendance is derived from cumulative averages.`;
+ el('chart').querySelectorAll('text').forEach(n=>{ n.textContent=n.textContent.replace('2027（預估）','2027 (estimate)').replace('大區合計','Region total').replace('無資料','No data'); });
+ let note=metric==='baptism'?'Unit: persons baptized.':'Unit: persons per week.';
+ note += range==='full'?' Full-year figures are shown for complete years; 2026 data is incomplete.':` The selected period is ${period}; each year uses the same months.`;
+ if(x.isCareBap) note+=' Care-district figures for 2023–2024 are separate; later regional totals are not connected in the chart.';
+ if(curVal(s,2026)==null) note+=' Complete data is not yet available for 2026 in this period.';
+ if(x.baseAvail.length) note+=' Gray dashed hollow points indicate the annual base or target, as shown in the table.';
+ if(Object.keys(x.flagMap).length) note+=' Green and red highlight rates more than 10 percentage points and one standard deviation above or below the four-year average.';
+ el('chartNote').textContent=note;
+ const heads=['Year','Value','Base / target','Achievement','Change from prior year','Notes'];
+ el('yearTable').querySelectorAll('th').forEach((th,i)=>th.textContent=heads[i]);
+ const rows=el('yearTable').querySelectorAll('tr');
+ YEARS.forEach((y,i)=>{const td=rows[i+1].cells[5]; let n=''; if(metric==='baptism'&&x.isCareBap) n=y>=2025?'Regional total (not this care district)':'Care district only'; if(isYtd()&&isEstBap(y)) n+=(n?'; ':'')+'Estimated by interpolation'; if(range==='custom'&&customHasEst(s,y)) n+=(n?'; ':'')+'Includes estimated months'; if(y===2026&&curVal(s,y)==null) n=`Incomplete period; data complete through month ${cutoff(s)}`; td.textContent=n;});
+ for(const row of Array.from(rows).slice(5)){row.cells[0].textContent=row.cells[0].textContent.replace('（目標）',' (target)').replace('（預估）',' (estimate)'); row.cells[5].textContent=row.cells[0].textContent.includes('target')?'Linear regression target based on the prior three years':'Linear regression estimate, for reference';}
+ const card=el('summaryCard'); const status=x.light==='green'?'Green: upward trend':x.light==='red'?'Red: notable decline':x.light==='yellow'?'Yellow: monitor the trend':'Insufficient data for comparison';
+ const first=metric==='baptism'&&x.isCareBap?2024:2025;
+ const values=YEARS.map(y=>`${y}: ${fmt(curVal(s,y))}`).join(' · ');
+ let html=`<p>${x.light?'<span class="dot"></span>':''}<strong>${status}</strong></p><p>${regionLabel()} · ${AGE_LABEL[age]} · ${METRIC_LABEL[metric]} · ${period}: ${values}.</p><p>Change from 2023 to ${first}: ${pctText(x.trendPct)}.</p>`;
+ if(x.isCareBap) html+='<p>From 2025 the figures are regional totals, not care-district totals, and are excluded from the trend indicator.</p>';
+ if(x.tgt26s!=null&&x.act26!=null) html+=`<p>2026 actual: ${fmt(x.act26)}; target based on the previous three years: ${fmt(x.tgt26s)}; difference: ${fmt(x.act26-x.tgt26s)}.</p>`;
+ if(x.fc2!=null) html+=`<p>2027 linear regression estimate: ${fmt(x.fc2)}. This is a reference target, not a prediction.</p>`;
+ if(x.light) html+='<p class="small">See Notes for the indicator thresholds. A base under 30 makes the indicator less reliable.</p>';
+ card.innerHTML=html;
+}
+function tcNumber(s){const digits={'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9}; if(s==='十') return 10; if(s.includes('十')) {let [a,b]=s.split('十');return (digits[a]||1)*10+(digits[b]||0);} return [...s].map(c=>digits[c]||c).join('');}
+function tcName(s){return s.replace(/全召會/g,'Whole church').replace(/全部/g,'All').replace(/(南|北|西|中)([一二三四五六七八九十]+)/g,(_,d,n)=>({南:'South',北:'North',西:'West',中:'Central'}[d]+' '+tcNumber(n))).replace(/([一二三四五六七八九十]+)大區/g,(_,n)=>'District '+tcNumber(n)).replace(/照顧區小計/g,' care district subtotal').replace(/照顧區/g,' care district').replace(/青少年/g,'Young people').replace(/青少/g,'Young people').replace(/大專/g,'College').replace(/青職/g,'Working saints').replace(/青年合計/g,'Youth total').replace(/受浸小計/g,'Baptisms total').replace(/達成率/g,'Achievement').replace(/年齡層/g,'Age group').replace(/單位/g,'Unit').replace(/實際/g,'Actual').replace(/目標/g,'Target').replace(/其他/g,'Other');}
+function localizeTcOptions(){ for(const id of ['tcCare','tcDist']) for(const o of document.getElementById(id).options) o.textContent=tcName(o.textContent); }
+function renderEnglishTc({mode,units,totalRow,rate,avg,light}){
+ localizeTcOptions();
+ for(const id of ['tcChart','tcTable']) { const root=document.getElementById(id); const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())) n.nodeValue=tcName(n.nodeValue); }
+ const title=tcDist!=='全部'?`District ${tcNumber(tcDist)}`:tcCare!=='全召會'?tcName(tcCare)+' care district':'Whole church';
+ document.getElementById('tcLine').textContent=`${title} | Youth baptisms: ${totalRow.actual[3]} / reported target: ${totalRow.target[3]} | Achievement: ${rate.toFixed(1)}% | Total baptisms: ${totalRow.total} (other: ${totalRow.other})${mode==='age'?' | Statutory target: '+totalRow.legal[3]:''}`;
+ const status=light==='green'?'Green: achievement ahead':light==='yellow'?'Yellow: continue to catch up':'Red: strengthen follow-up';
+ const cmp=(mode==='age'||tcCare!=='全召會')?` Whole-church average: ${avg.toFixed(1)}%.`:'';
+ document.getElementById('tcSumCard').innerHTML=`<p><span class="dot"></span><strong>${status}</strong></p><p>${title}: ${totalRow.actual[3]} youth baptisms, reported target ${totalRow.target[3]}, achievement ${rate.toFixed(1)}%.${cmp} Total baptisms ${totalRow.total}, including ${totalRow.other} others. Figures are through October 31; November and December remain.</p><p class="small">Indicator: green ≥35%, yellow 25–35%, red &lt;25%. Achievement = youth baptisms ÷ reported target.</p>`;
+}
+function localizeStaticEnglish(){
+ const q=s=>document.querySelector(s), set=(s,t)=>{q(s).textContent=t};
+ set('.sub','2023–2026 | Source: church life statistics exported October 27, 2026 (care-district level) | Weekly data through week 43 of 2026 | Baptisms through October 2026');
+ q('.filters').setAttribute('aria-label','Filter statistics'); q('label[for="region"]').textContent='Region'; q('#region').setAttribute('aria-label','Region');
+ const labels=q('.filters').querySelectorAll('div > label'); ['Age group',"Metric (Lord's Day, baptisms, home meetings, small group meetings)",'Period'].forEach((v,i)=>labels[i].textContent=v);
+ for(const [id,label] of [['ageRow','Age group'],['metricRow','Metric'],['rangeRow','Period'],['chart','Line chart'],['yearTable','Annual figures'],['tcChart','Taichung district baptisms comparison, 2026'],['tcTable','Taichung district baptisms, 2026'],['tourTip','Guide']]) document.getElementById(id).setAttribute('aria-label',label);
+ q('.chart-scroll').setAttribute('aria-label','Line chart, horizontally scrollable'); q('.table-scroll').setAttribute('aria-label','Annual figures, horizontally scrollable'); q('#tcPanel .tcscroll').setAttribute('aria-label','Taichung baptisms chart, horizontally scrollable');
+ document.querySelectorAll('.scroll-hint').forEach((n,i)=>n.textContent=i?'Swipe sideways to see the full table':'Swipe sideways to see the full chart');
+ q('#tcBapBtn').firstChild.nodeValue='Taichung district baptisms in 2026 '; const tcLabels=q('.tcrow').querySelectorAll('label'); tcLabels[0].firstChild.nodeValue='Care district';tcLabels[1].firstChild.nodeValue='District';
+ const legends=q('.tcleg').querySelectorAll('span'); legends[0].lastChild.nodeValue='Actual youth baptisms';legends[1].lastChild.nodeValue='Reported target';
+ q('#tcPanel > p.small').textContent='Source: 2026 baptism statistics for the South, North, West and Central care districts, through October 31. Targets are those reported by each district. Achievement = youth baptisms ÷ reported target (whole church: 227 ÷ 871 = 26.1%). The source printed 27.1% based on the statutory target of 837. Although three tables also show November 18 in a column heading, their titles specify October 31.';
+ const notes=[
+ 'Regions: Taiwan total is followed by ten regional units: Taipei, New Taipei, Taoyuan, Hsinchu–Miaoli, Taichung, Changhua–Nantou, Yunlin–Chiayi, Tainan, Kaohsiung–Pingtung–Penghu, and Keelung–Yilan–Hualien–Taitung. Kaohsiung is included in the combined southern region; Keelung–Yilan and Hualien–Taitung are combined. Taipei has ten care districts (Chengzhong, Datong, Xinji, Ganghu, Shilin, Beitou, Daan, Wenshan 1, 2 and 3); New Taipei has five (Haishan, Shuanghe, Xinxi, Chongxin 1 and 2). Other regions have one each and are not subdivided. There are 25 care districts, with no meeting hall, district or group level.',
+ 'Care-district numbers are small: some age groups have single-digit weekly attendance. Consider trends rather than individual weeks. Meeting halls are grouped by current care district, so their historical figures follow their current assignment.',
+ 'Age groups: young people (13–18) correspond to secondary school; college students are 19–22; young working saints are 23–35.',
+ "Lord's Day, home and small group meeting figures are weekly attendance. Annual values equal the sum of weekly attendance divided by the number of weeks: 52 for 2023–2025 and weeks 1–43 for 2026. Week 44 of 2026 was excluded because only a few districts reported single-digit totals and the data was evidently unsettled.",
+ 'Home meetings add visits received and visits made; missing entries count as zero. Keelung–Yilan has many missing visits-made entries, so compare its home-meeting figures with visits received alone.',
+ 'Small group meetings correspond to small groups in the source. Baptisms for 2023–2025 are annual totals; 2026 regional figures cover January–October only, excluding sparse November–December data. Compare the same January–October period, not the full 2025 year. The 2023–2024 source is the Drive youth master table. Taipei and New Taipei care-district data for 2025–2026 also comes from that table: January and October 2025 were estimated, and 2026 is available only through August. Care-district totals for 2025 differ from regional system totals because of the different sources (for example Taipei young people: 343 versus 328). Care districts use the Drive table; regional and Taiwan totals use monthly system data. Kaohsiung is included in the southern combined region, and Keelung–Yilan and Hualien–Taitung are combined; regional totals agree with Taiwan totals.',
+ 'The source changed around week 43 of 2024: earlier figures were recalculated from attendance records; later figures are settled system summaries. Verified differences are within single digits. Later entries do not automatically update settled figures.',
+ 'The 2026 target is a linear regression of the three corresponding 2023–2025 values, shown by a dashed line and hollow point. The summary notes whether actual figures are below or above it. Baptism targets come from annual Drive master tables. Regional young-people weekly bases use the annual sheets supplied October 27, 2026; other age groups and care districts, including children, use recalculations exported October 28. The system base averages attendance from the first Lord’s Day of September after removing the highest and lowest values. The 2026 base uses only nine weeks and is provisional. Recalculated and saved system values differ slightly (for example Taipei college students in 2026: 791 versus 758); use as a guide. Taipei care-district totals exclude the demonstration district, which accounts for differences of 5 young people, 12 college students, 15 working saints and 10 children in 2026. The original young-people subtotals differ from district sums by 4 and 9 in 2025 and 2026; district sums are used for Taiwan.',
+ "Children (0–12) include preschool and elementary-school children in 326 meeting halls across Taiwan, whether baptized or not. The November 3, 2026 file adds region and care-district breakdowns for 23 care districts. Available metrics are the Lord’s Day, home meetings and church life; baptism is not listed and small-group data is unavailable. Home meetings add visits received and made as requested November 3; annual averages are 1784 / 1715 / 1597 / 1524, including approximately 181 / 108 / 108 / 106 visits made. Church life counts each child attending any meeting once and has no Lord’s Day base. The Lord’s Day/home meeting bases come from the October 28 recalculation (Taiwan: 3283 / 3174 / 3103 / 2997); 2026 is provisional. Regional sums may differ from Taiwan by up to two due to rounding. The 2026 annual average covers weeks 1–43; week 44 (4179 / 2898 / 1321) was normal but excluded for comparability and does not represent all of November.",
+ 'Custom periods allow a start and end month up to the previous month, compared across the same months each year. Baptisms are the exact difference between cumulative monthly totals. Weekly attendance is derived from cumulative averages and week counts, with rounding error of about one person. Weeks use the month of the ISO Thursday, or the Lord’s Day for children; 2026 limits are 43 weeks, or 44 for children. Indicators, summaries, targets, estimates and outlier colors follow the selected period. Estimated baptism months are marked in the table. The 2026 data cutoffs still apply (October for regional baptisms, August for care districts, and so on).',
+ 'Chart colors: age group determines line color (blue for young people, teal for college students, purple-gray for working saints); metric determines button and pale chart background colors. Green and red outlier points take precedence over age colors.',
+ 'Chart deviations: a year is marked green or red when its achievement rate differs from the four-year group average by at least ten percentage points and more than one standard deviation. Other actual points, bases, targets and estimates retain their colors. Baptism targets and small-group denominators are not normal values for those metrics, so the group average rather than 100% is the reference.',
+ '2027 estimate: the fifth chart point uses least-squares linear regression on the four 2023–2026 figures. The dashed line and pale point are a reference target, not a prediction, and appear only when all years have complete data for the selected period.',
+ 'Period: choose full year or January through the previous month. In January the latter means January–December. If the selected period exceeds the 2026 data cutoff, its value and comparison are omitted. All years use the same period. Weekly attendance is assigned to the month containing the ISO Thursday and averaged over the weeks; January–September has 39 weeks each year. Baptisms use cumulative monthly tables and, from 2025, system monthly data.',
+ 'Missing baptism months in 2023 (January, February, April, June, July, August) and 2024 (January, February, March, May) are interpolated from surrounding cumulative figures and marked as estimates, not settled results. The month in the table header governs, not the folder name: for example the June 2023 folder contains a May table, and the April 2024 table was filed under May 2023. Single-sheet source files are not used directly as monthly settled data because their numbers do not match the master table.',
+ 'Trend indicator: weekly attendance compares 2023 with 2025 (green ≥2% growth, red ≥10% decline, otherwise yellow). Regional and Taiwan baptisms compare 2023 with 2025 (green ≥5% growth, red ≥15% decline); the 2026 January–October comparison is separate. Care-district baptisms compare 2023 with 2024 using the same thresholds; figures from 2025 have a different scope and are excluded. Partial-year mode applies the same thresholds to matching periods. A base under 30 makes the indicator a reference only. The indicator is a trend reminder, not an evaluation.'
+ ];
+ document.querySelectorAll('details li').forEach((li,i)=>li.textContent=notes[i]);
+
+ set('details summary','Notes'); set('#tourSkip','Skip');set('#tourPrev','Previous');set('#tourNext','Next');
+}
+if(lang==='en') localizeStaticEnglish();
+
 </script>
 </body>
 </html>
