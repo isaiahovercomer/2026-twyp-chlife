@@ -14,7 +14,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:#eef5fb;color:#1e3a52;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6}
 .wrap{min-height:100vh;min-height:100dvh;max-width:860px;margin:0 auto;padding:20px 16px 40px}
 h1{font-size:30px;line-height:1.3;margin:8px 0 4px}
-.sub{font-size:13px;color:#5f7d95;margin:0 0 16px}
+.sub{font-size:13px;color:#49657b;margin:0 0 16px}
 label{font-weight:700}
 select{width:100%;font-size:17px;font-weight:700;padding:10px 12px;margin:6px 0 14px;border:1.5px solid #b9d2e6;border-radius:10px;background:#fff;color:#1e3a52}
 .btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
@@ -51,7 +51,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .tcrow label{font-weight:700;font-size:14px;color:#1e3a52}
 .tcrow select{width:auto;min-width:150px;margin-top:4px}
 #tcChart{width:100%;min-width:600px;height:auto;display:block;margin-top:6px}
-.tcleg{display:flex;gap:16px;font-size:13px;color:#5f7d95;margin:2px 0 8px;flex-wrap:wrap}
+.tcleg{display:flex;gap:16px;font-size:13px;color:#49657b;margin:2px 0 8px;flex-wrap:wrap}
 .tcleg i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:5px}
 .tcscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 @media (max-width:560px){
@@ -69,12 +69,12 @@ details.card ul{margin-top:10px}
 .dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-1px;margin-right:6px;background:#d9a441}
 .summary.green .dot{background:#2e7d4f}.summary.red .dot{background:#b23a2e}
 .summary p{margin:6px 0}
-.small{font-size:13px;color:#5f7d95}
+.small{font-size:13px;color:#49657b}
 strong{color:#1e3a52}
 @media(max-width:560px){h1{font-size:24px}.wrap{padding:16px 12px 32px}}
 
 /* UI polish: a shared scale for the statistics dashboard. */
-:root{--color-primary:#2f6da3;--color-secondary:#e7f1f8;--color-danger:#b23a2e;--color-ink:#1e3a52;--color-muted:#4d6c84;--color-line:#cbdfee;--color-surface:#fff;--color-page:#eef5fb;--radius-sm:10px;--radius-lg:16px;--shadow-card:0 6px 22px rgba(30,70,100,.06);--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--text-small:14px;--text-body:16px;--text-title:clamp(24px,3vw,32px)}
+:root{--color-primary:#2f6da3;--color-secondary:#e7f1f8;--color-danger:#b23a2e;--color-ink:#1e3a52;--color-muted:#425f75;--color-line:#cbdfee;--color-surface:#fff;--color-page:#eef5fb;--radius-sm:10px;--radius-lg:16px;--shadow-card:0 6px 22px rgba(30,70,100,.06);--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--text-small:14px;--text-body:16px;--text-title:clamp(24px,3vw,32px)}
 body{background:var(--color-page);color:var(--color-ink);font-size:var(--text-body)}
 .wrap{max-width:900px;padding:32px 20px 48px}
 h1{font-size:var(--text-title);letter-spacing:.01em;margin:0 0 8px}
@@ -106,6 +106,9 @@ details.card summary{min-height:44px;display:flex;align-items:center;gap:8px;lis
 details.card summary::before{content:'▸';color:var(--color-primary)}
 details.card[open] summary::before{content:'▾'}
 @media(max-width:560px){.scroll-hint{display:block;margin:0 0 8px;color:var(--color-muted);font-size:13px}.wrap{padding:20px 12px 36px}.headrow{align-items:flex-start}.headrow h1{min-width:0}.filters{padding:16px}.card{padding:14px}.shotrow #shot{width:100%}.tcrow label{flex:1;min-width:135px}.tcrow select{width:100%;min-width:0}.chart-scroll,.table-scroll{padding-bottom:6px}}
+.site-version a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+button,select{min-width:44px}
+@media(max-width:560px){.headrow{flex-wrap:wrap}.headrow h1{flex-basis:100%}.chart-scroll,.table-scroll,.tcscroll{max-width:100%}}
 @media(prefers-reduced-motion:reduce){button,select,summary{transition:none}}
 </style>
 </head>
@@ -129,7 +132,7 @@ details.card[open] summary::before{content:'▾'}
 <p class="small" id="rangeNote"></p>
 </section>
 
-<p class="now" id="nowLine">載入中…</p>
+<p class="now" id="nowLine" role="status">載入中…</p>
 
 <div class="card">
 <p class="scroll-hint">左右滑動可查看完整圖表</p>
@@ -137,7 +140,7 @@ details.card[open] summary::before{content:'▾'}
 <p class="small" id="chartNote"></p>
 </div>
 
-<div class="shotrow"><button id="shot">一鍵截圖</button></div>
+<div class="shotrow"><button id="shot" disabled>一鍵截圖</button></div>
 
 <div class="card summary" id="summaryCard"></div>
 <div class="card" id="tcBapCard" style="display:none">
@@ -175,7 +178,7 @@ details.card[open] summary::before{content:'▾'}
 <li>時間範圍：圖表上方有「全年／1-X 月」切換，X 為上個月（今天是 10 月就是 1-9 月，11 月登入就變 1-10 月，1 月登入時 X 為 12 月即全年）。超過 2026 年完整資料截止月份時不顯示該年數值或比較；各年皆取同範圍同比；週出席以 ISO 週週四所在月份歸月，1-9 月每年皆 39 週，平均為該範圍內各週合計 ÷ 週數；受浸以月總表累計，2025 年起以系統月資料累計。</li><li>受浸缺月推估：2023、2024 年月總表缺的月份（2023 年 1、2、4、6、7、8 月，2024 年 1、2、3、5 月）以該單位前後月累計數字按時間比例推算，表格標示「推估」，不是實際結算；月總表以表頭月份為準，不以資料夾月份為準（例如 2023 年 6 月資料夾內那張表頭是 5 月，2024 年 4 月總表誤放在 2023 年 5 月資料夾）。Sheet1 單分頁的原始檔因與總表數字對不上（例如 2024 年 5 月原始檔合計低於 4 月總表），不直接當作月結算使用。</li><li>燈號判定：週出席以 2023→2025 年變化判定（增 ≥2% 綠燈、減 ≥10% 紅燈、其餘黃燈）；受浸（大區／全台）以 2023→2025 年變化判定（增 ≥5% 綠燈、減 ≥15% 紅燈、其餘黃燈），2026 年 1–10 月同期另列；受浸（照顧區）以 2023→2024 年變化判定（同上門檻），2025 年起口徑不同不計入燈號；1-X 月模式下燈號門檻相同，改用同範圍數字判定。基數小於 30 人時，燈號僅供參考。燈號是趨勢提醒，不是評價。</li>
 </ul>
 </details>
-<footer class="site-version">全臺青年統計 v1.0.2（2026/12/13） · <a href="https://isaiah-hub.pages.dev/" style="color:inherit;text-decoration:underline">網頁總覽</a></footer>
+<footer class="site-version">全臺青年統計 v1.0.3（2026/12/26） · <a href="https://isaiah-hub.pages.dev/" style="color:inherit;text-decoration:underline">網頁總覽</a></footer>
 </div>
 <div id="tourBlock"></div>
 <div id="tourSpot"></div>
@@ -199,6 +202,7 @@ function ytdMonth(){const d=new Date(); const m=d.getMonth()+1; return m===1?12:
 function rangeLabel(){if(lang==='en') return range==='custom' ? `Months ${customStart}–${customEnd}` : range==='full' ? 'Full year' : `Jan–${ytdMonth()}`; return range==='custom' ? customStart+'–'+customEnd+'月' : range==='full'?'全年':'1-'+ytdMonth()+'月';}
 function isYtd(){return range==='ytd';}
 function regionLabel(){return UNIT_LABEL[region]||region;}
+function escapeHTML(value){return String(value).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 const AGE_LABEL={child:'兒童（0–12歲）',teen:'青少年（13–18歲）',college:'大專（19–22歲）',young:'青職（23–35歲）'};
 const METRIC_LABEL={sunday:'主日',baptism:'受浸',home:'家聚會',smallgroup:'排聚會',churchlife:'召會生活'};
 if (lang === 'en') {
@@ -213,12 +217,12 @@ if (lang === 'en') {
 const AGE_STYLE={teen:{line:'#2f6da3',point:'#4a90c2',fc:'#8ab4d0',tgt:'#a8c0d8',btn:'#2f6da3',pale:'#dbe9f3',name:'藍'},
  college:{line:'#357a78',point:'#5c9a97',fc:'#8ab8b5',tgt:'#a8c0bd',btn:'#357a78',pale:'#d8e8e7',name:'青綠'},
  young:{line:'#6f6a9e',point:'#8f87b0',fc:'#a8a2c2',tgt:'#b8b2cc',btn:'#6f6a9e',pale:'#e2e0ee',name:'紫灰'},
- child:{line:'#9c7f4e',point:'#b39a6b',fc:'#c9b795',tgt:'#c9bfa8',btn:'#9c7f4e',pale:'#efe7d6',name:'金'}};
+ child:{line:'#9c7f4e',point:'#b39a6b',fc:'#c9b795',tgt:'#c9bfa8',btn:'#74562b',pale:'#efe7d6',name:'金'}};
 const METRIC_STYLE={sunday:{btn:'#4a6a8a',pale:'#e8eef4',bg:'#eef3f7',name:'深藍'},
- baptism:{btn:'#a67c88',pale:'#f3e6e9',bg:'#f7f0f2',name:'粉'},
- home:{btn:'#7d8f7d',pale:'#e6ebe6',bg:'#f0f3ef',name:'鼠尾草'},
- smallgroup:{btn:'#b08a6a',pale:'#f2e8dc',bg:'#f6f0e8',name:'沙土'},
- churchlife:{btn:'#8a7f9a',pale:'#ece9f0',bg:'#f3f1f6',name:'淡紫'}};
+ baptism:{btn:'#80515f',pale:'#f3e6e9',bg:'#f7f0f2',name:'粉'},
+ home:{btn:'#526d52',pale:'#e6ebe6',bg:'#f0f3ef',name:'鼠尾草'},
+ smallgroup:{btn:'#805b3d',pale:'#f2e8dc',bg:'#f6f0e8',name:'沙土'},
+ churchlife:{btn:'#695d7c',pale:'#ece9f0',bg:'#f3f1f6',name:'淡紫'}};
 const YEARS=[2023,2024,2025,2026];
 function fmt(n){return n==null?'—':Math.round(n).toLocaleString('en-US')}
 function pct(a,b){if(a==null || b==null || b===0) return null; return (a-b)/b*100}
@@ -360,7 +364,7 @@ function draw(){
   const ageSt=AGE_STYLE[age], metSt=METRIC_STYLE[metric];
   const fl26=flagMap[2026];
   const ptFill26= fl26==='green'?'#3a9a6b':fl26==='red'?'#c05a4e':ageSt.point;
-  const lbFill26= fl26==='green'?'#2a7a52':fl26==='red'?'#a83a2e':'#1e3a52';
+  const lbFill26= fl26==='green'?'#246f49':fl26==='red'?'#a83a2e':'#1e3a52';
   const vals=chartPts.filter(p=>p.v!=null).map(p=>p.v).concat(tgt26!=null?[tgt26]:[]).concat(basePts.filter(b=>b.v!=null).map(b=>b.v));
   const svg=document.getElementById('chart');
   const W=720,H=380,L=64,R=20,T=28,B=48, iw=W-L-R, ih=H-T-B;
@@ -371,9 +375,9 @@ function draw(){
   const X=i=>L+iw*i/4, Y=v=>T+ih-(v-mn)/(mx-mn)*ih;
   let html='<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="'+metSt.bg+'"/>';
   // grid + y labels (3 ticks)
-  [mn,(mn+mx)/2,mx].forEach(v=>{const y=Y(v); html+='<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="#dbe9f3"/><text x="'+(L-8)+'" y="'+(y+4)+'" font-size="13" text-anchor="end" fill="#5f7d95">'+Math.round(v)+'</text>';});
+  [mn,(mn+mx)/2,mx].forEach(v=>{const y=Y(v); html+='<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="#dbe9f3"/><text x="'+(L-8)+'" y="'+(y+4)+'" font-size="13" text-anchor="end" fill="#49657b">'+Math.round(v)+'</text>';});
   YEARS.forEach((y,i)=>{html+='<text x="'+X(i)+'" y="'+(H-18)+'" font-size="14" text-anchor="middle" fill="#1e3a52">'+y+'</text>';});
-  if(chartPts.some(p=>p.y===2027 && p.v!=null)) html+='<text x="'+X(4)+'" y="'+(H-18)+'" font-size="13" text-anchor="end" fill="#7a9ab5">2027（預估）</text>';
+  if(chartPts.some(p=>p.y===2027 && p.v!=null)) html+='<text x="'+X(4)+'" y="'+(H-18)+'" font-size="13" text-anchor="end" fill="#49657b">2027（預估）</text>';
   const avail=chartPts.filter(p=>p.v!=null);
   const actual=avail.filter(p=>p.y!==2027);
   if(actual.length>=2){
@@ -401,13 +405,13 @@ function draw(){
     html+='<circle cx="'+xi+'" cy="'+yi+'" r="5" fill="#fff" stroke="#8a9ba8" stroke-width="2"/>';
     const av=curVal(s,b.y);
     if(b.y===2026){
-      html+='<text x="'+(xi+10)+'" y="'+(yi+5)+'" font-size="13" font-weight="700" text-anchor="start" fill="#7a8fa3">'+fmt(b.v)+'</text>';
+      html+='<text x="'+(xi+10)+'" y="'+(yi+5)+'" font-size="13" font-weight="700" text-anchor="start" fill="#49657b">'+fmt(b.v)+'</text>';
     } else if(av==null){
-      html+='<text x="'+xi+'" y="'+(yi-11)+'" font-size="13" font-weight="700" text-anchor="middle" fill="#7a8fa3">'+fmt(b.v)+'</text>';
+      html+='<text x="'+xi+'" y="'+(yi-11)+'" font-size="13" font-weight="700" text-anchor="middle" fill="#49657b">'+fmt(b.v)+'</text>';
     } else {
       let ly = b.v>=av ? yi-11 : yi+23;
       if(Math.abs(ly-(Y(av)-12))<28) ly = b.v>=av ? yi+23 : yi-11;
-      html+='<text x="'+xi+'" y="'+ly+'" font-size="13" font-weight="700" text-anchor="middle" fill="#7a8fa3">'+fmt(b.v)+'</text>';
+      html+='<text x="'+xi+'" y="'+ly+'" font-size="13" font-weight="700" text-anchor="middle" fill="#49657b">'+fmt(b.v)+'</text>';
     }
   });
   // 2026 target: only the vertical dashed connector to actual 2026 (the old dashed 2025->target segment overlapped the solid 2025->2026 segment when target and actual were close, e.g. 2353 vs 2350)
@@ -416,23 +420,23 @@ function draw(){
     if(a26) html+='<path d="M'+X(3).toFixed(1)+' '+Y(a26.v).toFixed(1)+' L'+X(3).toFixed(1)+' '+Y(tgt26).toFixed(1)+'" fill="none" stroke="'+ageSt.tgt+'" stroke-width="2" stroke-dasharray="3 3"/>';
   }
   chartPts.forEach((p,i)=>{ if(p.v==null){ const lab=(metric==='baptism' && p.scope==='parent')?'大區合計':'無資料'; html+='<text x="'+X(i)+'" y="'+(T+ih/2)+'" font-size="13" text-anchor="middle" fill="#b23a2e">'+lab+'</text>'; return;}
-    if(p.y===2027){ html+='<circle cx="'+X(i)+'" cy="'+Y(p.v)+'" r="6" fill="#d3e3f0" stroke="#7fb3d5" stroke-width="2"/><text x="'+X(i)+'" y="'+(Y(p.v)-12)+'" font-size="14" font-weight="700" text-anchor="middle" fill="#7a9ab5">'+fmt(p.v)+'</text>'; return;}
+    if(p.y===2027){ html+='<circle cx="'+X(i)+'" cy="'+Y(p.v)+'" r="6" fill="#d3e3f0" stroke="#7fb3d5" stroke-width="2"/><text x="'+X(i)+'" y="'+(Y(p.v)-12)+'" font-size="14" font-weight="700" text-anchor="middle" fill="#49657b">'+fmt(p.v)+'</text>'; return;}
     if(p.y===2026 && tgt26!=null){ html+='<circle cx="'+X(i)+'" cy="'+Y(p.v)+'" r="6" fill="'+ptFill26+'" stroke="#fff" stroke-width="2"/>'; return; }
-    const fl=flagMap[p.y]; const pf= fl==='green'?'#3a9a6b':fl==='red'?'#c05a4e':ageSt.point; const lf= fl==='green'?'#2a7a52':fl==='red'?'#a83a2e':'#1e3a52';
+    const fl=flagMap[p.y]; const pf= fl==='green'?'#3a9a6b':fl==='red'?'#c05a4e':ageSt.point; const lf= fl==='green'?'#246f49':fl==='red'?'#a83a2e':'#1e3a52';
     html+='<circle cx="'+X(i)+'" cy="'+Y(p.v)+'" r="6" fill="'+pf+'" stroke="#fff" stroke-width="2"/><text x="'+X(i)+'" y="'+(Y(p.v)-12)+'" font-size="14" font-weight="700" text-anchor="middle" fill="'+lf+'">'+fmt(p.v)+'</text>';});
   if(tgt26!=null){
     const a26v=curVal(s,2026);
     html+='<circle cx="'+X(3)+'" cy="'+Y(tgt26)+'" r="6" fill="#fff" stroke="'+ageSt.tgt+'" stroke-width="2" stroke-dasharray="3 2"/>';
     if(a26v!=null){
       if(tgt26>=a26v){
-        html+='<text x="'+X(3)+'" y="'+(Y(tgt26)-12)+'" font-size="13" font-weight="700" text-anchor="middle" fill="#7a9ab5">'+fmt(tgt26)+'</text>';
+        html+='<text x="'+X(3)+'" y="'+(Y(tgt26)-12)+'" font-size="13" font-weight="700" text-anchor="middle" fill="#49657b">'+fmt(tgt26)+'</text>';
         html+='<text x="'+X(3)+'" y="'+(Y(a26v)+24)+'" font-size="14" font-weight="700" text-anchor="middle" fill="'+lbFill26+'">'+fmt(a26v)+'</text>';
       } else {
         html+='<text x="'+X(3)+'" y="'+(Y(a26v)-12)+'" font-size="14" font-weight="700" text-anchor="middle" fill="'+lbFill26+'">'+fmt(a26v)+'</text>';
-        html+='<text x="'+X(3)+'" y="'+(Y(tgt26)+24)+'" font-size="13" font-weight="700" text-anchor="middle" fill="#7a9ab5">'+fmt(tgt26)+'</text>';
+        html+='<text x="'+X(3)+'" y="'+(Y(tgt26)+24)+'" font-size="13" font-weight="700" text-anchor="middle" fill="#49657b">'+fmt(tgt26)+'</text>';
       }
     } else {
-      html+='<text x="'+X(3)+'" y="'+(Y(tgt26)-12)+'" font-size="13" font-weight="700" text-anchor="middle" fill="#7a9ab5">'+fmt(tgt26)+'</text>';
+      html+='<text x="'+X(3)+'" y="'+(Y(tgt26)-12)+'" font-size="13" font-weight="700" text-anchor="middle" fill="#49657b">'+fmt(tgt26)+'</text>';
     }
   }
   svg.innerHTML=html;
@@ -472,7 +476,7 @@ function draw(){
   if(tgt26!=null){
     const bv26=baseVal(s,2026);
     const rate26=(bv26!=null && bv26!==0)? (tgt26/bv26*100).toFixed(1)+'%':'—';
-    tr+='<tr><td>2026（目標）</td><td class="num" style="color:#7a9ab5">'+fmt(tgt26)+'</td><td class="num">'+fmt(bv26)+'</td><td>'+rate26+'</td><td>—</td><td>前三年線性迴歸目標（虛線）</td></tr>';
+    tr+='<tr><td>2026（目標）</td><td class="num" style="color:#49657b">'+fmt(tgt26)+'</td><td class="num">'+fmt(bv26)+'</td><td>'+rate26+'</td><td>—</td><td>前三年線性迴歸目標（虛線）</td></tr>';
   }
   const fc=forecastVal(s);
   if(fc!=null){
@@ -480,7 +484,7 @@ function draw(){
     let fnote='預估（線性迴歸，參考用）';
     if(metric==='baptism' && !isYtd()) fnote+='；2026年為部分年度，預估可能偏低';
     if(metric==='baptism' && s.scope==='care' && !isYtd()) fnote+='（照顧區2026年僅至8月）';
-    tr+='<tr><td>2027（預估）</td><td class="num" style="color:#7a9ab5">'+fmt(fc)+'</td><td class="num">—</td><td>—</td><td>'+(v26!=null?pctText(pct(fc,v26)):'—')+'</td><td>'+fnote+'</td></tr>';
+    tr+='<tr><td>2027（預估）</td><td class="num" style="color:#49657b">'+fmt(fc)+'</td><td class="num">—</td><td>—</td><td>'+(v26!=null?pctText(pct(fc,v26)):'—')+'</td><td>'+fnote+'</td></tr>';
   }
   document.getElementById('yearTable').innerHTML=tr;
   // summary + light
@@ -496,33 +500,33 @@ function draw(){
     if(metric==='baptism' && isCareBap){
       trendPct=pct(curVal(s,2024), curVal(s,2023));
       if(trendPct!=null){ if(trendPct>=5){light='green';lightText='綠燈：趨勢向上';} else if(trendPct<=-15){light='red';lightText='紅燈：明顯下滑';} }
-      body='<p>'+regionLabel()+' '+AGE_LABEL[age]+' 受浸（'+perTxt+'累計，照顧區單獨數字）：2023 年 '+fmt(curVal(s,2023))+' 人，2024 年 '+fmt(curVal(s,2024))+' 人，變化 '+pctText(trendPct)+'。</p><p>2025 年起僅大區層級：2025 年 '+perTxt+'大區合計 '+fmt(curVal(s,2025))+' 人，2026 年 '+perTxt+'大區合計 '+fmt(curVal(s,2026))+' 人（皆非本照顧區單獨數字，口徑不同，不計入燈號）。</p>';
+      body='<p>'+escapeHTML(regionLabel())+' '+AGE_LABEL[age]+' 受浸（'+perTxt+'累計，照顧區單獨數字）：2023 年 '+fmt(curVal(s,2023))+' 人，2024 年 '+fmt(curVal(s,2024))+' 人，變化 '+pctText(trendPct)+'。</p><p>2025 年起僅大區層級：2025 年 '+perTxt+'大區合計 '+fmt(curVal(s,2025))+' 人，2026 年 '+perTxt+'大區合計 '+fmt(curVal(s,2026))+' 人（皆非本照顧區單獨數字，口徑不同，不計入燈號）。</p>';
     } else if(metric==='baptism'){
       trendPct=pct(curVal(s,2025), curVal(s,2023));
       if(trendPct!=null){ if(trendPct>=5){light='green';lightText='綠燈：趨勢向上';} else if(trendPct<=-15){light='red';lightText='紅燈：明顯下滑';} }
-      body='<p>'+regionLabel()+' '+AGE_LABEL[age]+' 受浸（'+perTxt+'累計）：2023 年 '+fmt(curVal(s,2023))+' 人，2025 年 '+fmt(curVal(s,2025))+' 人，兩年變化 '+pctText(trendPct)+'；2026 年 '+perTxt+' '+fmt(curVal(s,2026))+' 人，較 2025 年同期變化 '+pctText(pct(curVal(s,2026),curVal(s,2025)))+'。</p>';
+      body='<p>'+escapeHTML(regionLabel())+' '+AGE_LABEL[age]+' 受浸（'+perTxt+'累計）：2023 年 '+fmt(curVal(s,2023))+' 人，2025 年 '+fmt(curVal(s,2025))+' 人，兩年變化 '+pctText(trendPct)+'；2026 年 '+perTxt+' '+fmt(curVal(s,2026))+' 人，較 2025 年同期變化 '+pctText(pct(curVal(s,2026),curVal(s,2025)))+'。</p>';
     } else {
       trendPct=pct(curVal(s,2025), curVal(s,2023));
       if(trendPct!=null){ if(trendPct>=2){light='green';lightText='綠燈：趨勢向上';} else if(trendPct<=-10){light='red';lightText='紅燈：明顯下滑';} }
-      body='<p>'+regionLabel()+' '+AGE_LABEL[age]+' '+METRIC_LABEL[metric]+'（'+perTxt+'平均每週）：2023 年 '+fmt(curVal(s,2023))+' 人，2025 年 '+fmt(curVal(s,2025))+' 人，兩年變化 '+pctText(trendPct)+'；2026 年 '+perTxt+'平均每週 '+fmt(curVal(s,2026))+' 人，較 2025 年同期變化 '+pctText(pct(curVal(s,2026),curVal(s,2025)))+'。</p>';
+      body='<p>'+escapeHTML(regionLabel())+' '+AGE_LABEL[age]+' '+METRIC_LABEL[metric]+'（'+perTxt+'平均每週）：2023 年 '+fmt(curVal(s,2023))+' 人，2025 年 '+fmt(curVal(s,2025))+' 人，兩年變化 '+pctText(trendPct)+'；2026 年 '+perTxt+'平均每週 '+fmt(curVal(s,2026))+' 人，較 2025 年同期變化 '+pctText(pct(curVal(s,2026),curVal(s,2025)))+'。</p>';
     }
   } else if(metric==='baptism'){
     if(isCareBap){
       trendPct=pct(s.values['2024'], s.values['2023']);
       if(trendPct!=null){ if(trendPct>=5){light='green';lightText='綠燈：趨勢向上';} else if(trendPct<=-15){light='red';lightText='紅燈：明顯下滑';} }
       const jo25=s.jan_oct['2025'], jo26=s.jan_oct['2026'];
-      body='<p>'+regionLabel()+' '+AGE_LABEL[age]+' 受浸（照顧區單獨數字）：2023 年 '+fmt(s.values['2023'])+' 人，2024 年 '+fmt(s.values['2024'])+' 人，變化 '+pctText(trendPct)+'。</p><p>2025 年起僅大區層級：2025 年全年大區合計 '+fmt(s.values['2025'])+' 人，2026 年 1–10 月大區合計 '+fmt(jo26)+' 人（皆非本照顧區單獨數字，口徑不同，不計入燈號）。</p>';
+      body='<p>'+escapeHTML(regionLabel())+' '+AGE_LABEL[age]+' 受浸（照顧區單獨數字）：2023 年 '+fmt(s.values['2023'])+' 人，2024 年 '+fmt(s.values['2024'])+' 人，變化 '+pctText(trendPct)+'。</p><p>2025 年起僅大區層級：2025 年全年大區合計 '+fmt(s.values['2025'])+' 人，2026 年 1–10 月大區合計 '+fmt(jo26)+' 人（皆非本照顧區單獨數字，口徑不同，不計入燈號）。</p>';
     } else {
       const jo25=s.jan_oct['2025'], jo26=s.jan_oct['2026'];
       trendPct=pct(s.values['2025'], s.values['2023']);
       if(trendPct!=null){ if(trendPct>=5){light='green';lightText='綠燈：趨勢向上';} else if(trendPct<=-15){light='red';lightText='紅燈：明顯下滑';} }
-      if(s.scope==='care'){ body='<p>'+regionLabel()+' '+AGE_LABEL[age]+' 受浸（Drive 總表照顧區單獨數字）：2023 年全年 '+fmt(s.values['2023'])+' 人，2025 年全年 '+fmt(s.values['2025'])+' 人，兩年變化 '+pctText(trendPct)+'。</p><p>2026 年僅至 8 月：1–8 月 '+fmt(s.values['2026'])+' 人，較 2025 年同期 1–8 月 '+fmt(s.monthly_cum['2025']['8'])+' 人變化 '+pctText(pct(s.values['2026'], s.monthly_cum['2025']['8']))+'（2026 年 9–10 月 Drive 總表尚未有照顧區數字，不宜與大區 1–10 月直接比較）。</p>'; } else { body='<p>'+regionLabel()+' '+AGE_LABEL[age]+' 受浸：2023 年全年 '+fmt(s.values['2023'])+' 人，2025 年全年 '+fmt(s.values['2025'])+' 人，兩年變化 '+pctText(trendPct)+'；2026 年 1–10 月 '+fmt(jo26)+' 人，較 2025 年同期 '+fmt(jo25)+' 人變化 '+pctText(pct(jo26,jo25))+'。</p><p>2026 年全年尚未完整，不宜直接與 2025 全年比較，請以 1–10 月同期為準。</p>'; }
+      if(s.scope==='care'){ body='<p>'+escapeHTML(regionLabel())+' '+AGE_LABEL[age]+' 受浸（Drive 總表照顧區單獨數字）：2023 年全年 '+fmt(s.values['2023'])+' 人，2025 年全年 '+fmt(s.values['2025'])+' 人，兩年變化 '+pctText(trendPct)+'。</p><p>2026 年僅至 8 月：1–8 月 '+fmt(s.values['2026'])+' 人，較 2025 年同期 1–8 月 '+fmt(s.monthly_cum['2025']['8'])+' 人變化 '+pctText(pct(s.values['2026'], s.monthly_cum['2025']['8']))+'（2026 年 9–10 月 Drive 總表尚未有照顧區數字，不宜與大區 1–10 月直接比較）。</p>'; } else { body='<p>'+escapeHTML(regionLabel())+' '+AGE_LABEL[age]+' 受浸：2023 年全年 '+fmt(s.values['2023'])+' 人，2025 年全年 '+fmt(s.values['2025'])+' 人，兩年變化 '+pctText(trendPct)+'；2026 年 1–10 月 '+fmt(jo26)+' 人，較 2025 年同期 '+fmt(jo25)+' 人變化 '+pctText(pct(jo26,jo25))+'。</p><p>2026 年全年尚未完整，不宜直接與 2025 全年比較，請以 1–10 月同期為準。</p>'; }
     }
   } else {
     trendPct=pct(s.values['2025'], s.values['2023']);
     if(trendPct!=null){ if(trendPct>=2){light='green';lightText='綠燈：趨勢向上';} else if(trendPct<=-10){light='red';lightText='紅燈：明顯下滑';} }
     const spPct=pct(s.sp_w01_44['2026'], s.sp_w01_44['2025']);
-    body='<p>'+regionLabel()+' '+AGE_LABEL[age]+' '+METRIC_LABEL[metric]+'：2023 年平均每週 '+fmt(s.values['2023'])+' 人，2025 年 '+fmt(s.values['2025'])+' 人，兩年變化 '+pctText(trendPct)+'；2026 年第 1–43 週平均每週 '+fmt(s.values['2026'])+' 人，較 2025 年同期 '+pctText(spPct)+'。</p>';
+    body='<p>'+escapeHTML(regionLabel())+' '+AGE_LABEL[age]+' '+METRIC_LABEL[metric]+'：2023 年平均每週 '+fmt(s.values['2023'])+' 人，2025 年 '+fmt(s.values['2025'])+' 人，兩年變化 '+pctText(trendPct)+'；2026 年第 1–43 週平均每週 '+fmt(s.values['2026'])+' 人，較 2025 年同期 '+pctText(spPct)+'。</p>';
   }
   const tgt26s=target2026Val(s), act26=curVal(s,2026);
   if(tgt26s!=null && act26!=null){
@@ -535,7 +539,7 @@ function draw(){
   if(fc2!=null){
     let fnote='以 2023–2026 年四個數字作線性迴歸推估，2027 年約 '+fmt(fc2)+' 人，僅供參考目標值，非實際預測。';
     if(metric==='baptism' && range==='full') fnote+='（全年模式下受浸 2026 年為部分年度，預估可能偏低；同比請看 1-'+ytdMonth()+' 月模式。）';
-    body+='<p class="small" style="color:#7a9ab5">'+fnote+'</p>';
+    body+='<p class="small" style="color:#49657b">'+fnote+'</p>';
   }
   if(trendPct==null || (range!=='full' && curVal(s,2026)==null)){ light=''; lightText='資料不足，無法比較'; trendPct=null; }
   let advice='';
@@ -567,7 +571,7 @@ document.getElementById('shot').onclick=function(){
   { const rs=YEARS.map(y=>({y, v:curVal(s,y), b:baseVal(s,y)})).filter(r=>r.v!=null && r.b!=null && r.b!==0).map(r=>({y:r.y, rate:r.v/r.b*100}));
     if(rs.length>=3){ const mu=rs.reduce((a,r)=>a+r.rate,0)/rs.length; const sd=Math.sqrt(rs.reduce((a,r)=>a+(r.rate-mu)*(r.rate-mu),0)/rs.length);
       rs.forEach(r=>{ if(Math.abs(r.rate-mu)>=10 && Math.abs(r.rate-mu)>=sd) shotFlag[r.y]= r.rate>mu ? 'green':'red'; }); } }
-  const shotLb26= shotFlag[2026]==='green'?'#2a7a52':shotFlag[2026]==='red'?'#a83a2e':'#1e3a52';
+  const shotLb26= shotFlag[2026]==='green'?'#246f49':shotFlag[2026]==='red'?'#a83a2e':'#1e3a52';
   const vals=pts.map(p=>p.v).concat(baseShot.map(b=>b.v)); let mn=Math.min(...vals), mx=Math.max(...vals); const pad=(mx-mn)*0.18||10; mn=Math.max(0,mn-pad); mx=mx+pad;
   const XI=p=>p.y===2027?4:YEARS.indexOf(p.y);
   const X=i=>L+iw*i/4, Y=v=>T+ih-(v-mn)/(mx-mn)*ih;
@@ -583,19 +587,19 @@ document.getElementById('shot').onclick=function(){
     x.stroke(); x.setLineDash([]);
   }
   x.lineWidth=1;
-  pts.forEach(p=>{const xi=X(XI(p)), yi=Y(p.v); if(p.y===2027){ x.fillStyle='#d3e3f0'; x.beginPath(); x.arc(xi,yi,7,0,Math.PI*2); x.fill(); x.strokeStyle='#7fb3d5'; x.stroke(); x.fillStyle='#7a9ab5'; } else { const sfl=shotFlag[p.y]; x.fillStyle= sfl==='green'?'#3a9a6b':sfl==='red'?'#c05a4e':AGE_STYLE[age].point; x.beginPath(); x.arc(xi,yi,7,0,Math.PI*2); x.fill(); x.fillStyle= sfl==='green'?'#2a7a52':sfl==='red'?'#a83a2e':'#1e3a52'; } x.font='700 20px sans-serif'; x.textAlign='center'; if(!(p.y===2026 && target2026Val(s)!=null)) x.fillText(fmt(p.v),xi,yi-14); x.font='18px sans-serif'; x.fillText(p.y===2027?(lang==='en'?'2027 (estimate)':'2027（預估）'):String(p.y),xi,T+ih+30);});
+  pts.forEach(p=>{const xi=X(XI(p)), yi=Y(p.v); if(p.y===2027){ x.fillStyle='#d3e3f0'; x.beginPath(); x.arc(xi,yi,7,0,Math.PI*2); x.fill(); x.strokeStyle='#7fb3d5'; x.stroke(); x.fillStyle='#49657b'; } else { const sfl=shotFlag[p.y]; x.fillStyle= sfl==='green'?'#3a9a6b':sfl==='red'?'#c05a4e':AGE_STYLE[age].point; x.beginPath(); x.arc(xi,yi,7,0,Math.PI*2); x.fill(); x.fillStyle= sfl==='green'?'#246f49':sfl==='red'?'#a83a2e':'#1e3a52'; } x.font='700 20px sans-serif'; x.textAlign='center'; if(!(p.y===2026 && target2026Val(s)!=null)) x.fillText(fmt(p.v),xi,yi-14); x.font='18px sans-serif'; x.fillText(p.y===2027?(lang==='en'?'2027 (estimate)':'2027（預估）'):String(p.y),xi,T+ih+30);});
   const tgtShot=target2026Val(s), a26Shot=curVal(s,2026);
   if(tgtShot!=null && a26Shot!=null){
     x.strokeStyle=AGE_STYLE[age].tgt; x.setLineDash([3,3]); x.beginPath(); x.moveTo(X(3),Y(a26Shot)); x.lineTo(X(3),Y(tgtShot)); x.stroke(); x.setLineDash([]);
     x.fillStyle='#fff'; x.beginPath(); x.arc(X(3),Y(tgtShot),7,0,Math.PI*2); x.fill(); x.strokeStyle=AGE_STYLE[age].tgt; x.stroke();
     x.font='700 20px sans-serif'; x.textAlign='center';
-    if(tgtShot>=a26Shot){ x.fillStyle='#7a9ab5'; x.fillText(fmt(tgtShot),X(3),Y(tgtShot)-14); x.fillStyle=shotLb26; x.fillText(fmt(a26Shot),X(3),Y(a26Shot)+30); }
-    else { x.fillStyle=shotLb26; x.fillText(fmt(a26Shot),X(3),Y(a26Shot)-14); x.fillStyle='#7a9ab5'; x.fillText(fmt(tgtShot),X(3),Y(tgtShot)+30); }
+    if(tgtShot>=a26Shot){ x.fillStyle='#49657b'; x.fillText(fmt(tgtShot),X(3),Y(tgtShot)-14); x.fillStyle=shotLb26; x.fillText(fmt(a26Shot),X(3),Y(a26Shot)+30); }
+    else { x.fillStyle=shotLb26; x.fillText(fmt(a26Shot),X(3),Y(a26Shot)-14); x.fillStyle='#49657b'; x.fillText(fmt(tgtShot),X(3),Y(tgtShot)+30); }
   }
   baseShot.forEach(b=>{
     const xi=X(YEARS.indexOf(b.y)), yi=Y(b.v);
     x.fillStyle='#fff'; x.beginPath(); x.arc(xi,yi,7,0,Math.PI*2); x.fill(); x.strokeStyle='#8a9ba8'; x.stroke();
-    x.font='700 20px sans-serif'; x.fillStyle='#7a8fa3';
+    x.font='700 20px sans-serif'; x.fillStyle='#49657b';
     const av=curVal(s,b.y);
     if(b.y===2026){ x.textAlign='left'; x.fillText(fmt(b.v),xi+12,yi+7); x.textAlign='center'; }
     else if(av==null){ x.textAlign='center'; x.fillText(fmt(b.v),xi,yi-14); }
@@ -616,15 +620,16 @@ document.getElementById('shot').onclick=function(){
   if(row) x.fillText(row,40,yy);
   const a=document.createElement('a'); a.download='twyp-'+region.replace(/[^A-Za-z0-9_-]/g,'_')+'-'+age+'-'+metric+'.png'; a.href=c.toDataURL('image/png'); a.click();
 };
-fetch('twyp-data.json').then(r=>r.json()).then(j=>{
+fetch('twyp-data.json').then(r=>{if(!r.ok) throw new Error('Data request failed'); return r.json();}).then(j=>{
   DATA=j;
   const sel=document.getElementById('region');
   j.meta.units.forEach(u=>{UNIT_LABEL[u.id]=u.label; const o=document.createElement('option'); o.value=u.id; o.textContent=u.label; sel.appendChild(o);});
   if (lang === 'en') localizeRegionOptions(sel);
   sel.value='全台'; sel.onchange=()=>{region=sel.value; draw();};
   draw();
+  document.getElementById('shot').disabled=false;
   setTimeout(()=>{ if(!tourSeen()) tourStart(false); }, 600);
-}).catch(e=>{document.getElementById('nowLine').textContent=lang === 'en' ? 'Unable to load data. Check that twyp-data.json is in the same directory as index.html.' : '資料載入失敗，請確認 twyp-data.json 與 index.html 在同一目錄。';});
+}).catch(e=>{document.getElementById('nowLine').textContent=lang === 'en' ? 'Unable to load data. Please check your connection and reload the page.' : '資料載入失敗，請檢查網路連線並重新整理頁面。';});
 
 // Taichung district baptism, 2026 as of Oct 31 — from the four care-district tables
 // (2026年南／北／西／中各照顧區小區受浸統計). Per district:
@@ -743,7 +748,7 @@ function tcDraw(){
   const Y=v=>T+ih*(1-v/ymax);
   let h='<line x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+(T+ih)+'" stroke="#dbe9f3"/>';
   h+='<line x1="'+L+'" y1="'+(T+ih)+'" x2="'+(L+iw)+'" y2="'+(T+ih)+'" stroke="#dbe9f3"/>';
-  [0,ymax/2,ymax].forEach(v=>{ h+='<line x1="'+L+'" y1="'+Y(v)+'" x2="'+(L+iw)+'" y2="'+Y(v)+'" stroke="#dbe9f3"/><text x="'+(L-6)+'" y="'+(Y(v)+4)+'" font-size="12" fill="#5f7d95" text-anchor="end">'+Math.round(v)+'</text>'; });
+  [0,ymax/2,ymax].forEach(v=>{ h+='<line x1="'+L+'" y1="'+Y(v)+'" x2="'+(L+iw)+'" y2="'+Y(v)+'" stroke="#dbe9f3"/><text x="'+(L-6)+'" y="'+(Y(v)+4)+'" font-size="12" fill="#49657b" text-anchor="end">'+Math.round(v)+'</text>'; });
   units.forEach((u,i)=>{ const anchor='middle'; h+='<text x="'+X(i)+'" y="'+(T+ih+20)+'" font-size="13" fill="#1e3a52" text-anchor="'+anchor+'">'+u.name+'</text>'; });
   // chart: grouped bars (actual solid vs reported target grey) per unit —
   // the units are independent categories, not a time series
@@ -753,7 +758,7 @@ function tcDraw(){
     h+='<rect x="'+tx.toFixed(1)+'" y="'+Y(u.t)+'" width="'+bw+'" height="'+(T+ih-Y(u.t))+'" fill="#b9c9d8"/>';
     h+='<rect x="'+ax.toFixed(1)+'" y="'+Y(u.a)+'" width="'+bw+'" height="'+(T+ih-Y(u.a))+'" fill="#2f6da3"/>';
     h+='<text x="'+(ax+bw/2).toFixed(1)+'" y="'+(Y(u.a)-6)+'" font-size="13" font-weight="700" fill="#1e3a52" text-anchor="middle">'+u.a+'</text>';
-    h+='<text x="'+(tx+bw/2).toFixed(1)+'" y="'+(Y(u.t)-6)+'" font-size="12" fill="#5f7d95" text-anchor="middle">'+u.t+'</text>';
+    h+='<text x="'+(tx+bw/2).toFixed(1)+'" y="'+(Y(u.t)-6)+'" font-size="12" fill="#49657b" text-anchor="middle">'+u.t+'</text>';
   });
   svg.innerHTML=h;
   // table
@@ -904,7 +909,7 @@ function renderEnglish(s, x) {
  const card=el('summaryCard'); const status=x.light==='green'?'Green: upward trend':x.light==='red'?'Red: notable decline':x.light==='yellow'?'Yellow: monitor the trend':'Insufficient data for comparison';
  const first=metric==='baptism'&&x.isCareBap?2024:2025;
  let html=`<p>${x.light?'<span class="dot"></span>':''}<strong>${status}</strong></p>`;
- const subject=`${regionLabel()} · ${AGE_LABEL[age]} · ${METRIC_LABEL[metric]}`;
+ const subject=`${escapeHTML(regionLabel())} · ${AGE_LABEL[age]} · ${METRIC_LABEL[metric]}`;
  if(age==='child' && curVal(s,2023)==null) html+='<p>No children’s data is available for this region. Select another region.</p>';
  else if(range!=='full') {
    const years=x.isCareBap?[2023,2024]:[2023,2025,2026];
